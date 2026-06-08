@@ -1,0 +1,28 @@
+# Copyrighted ROM and game images — never commit, even as artefacts.
+# Users supply their own copies in projects/<Title>/ to run a round-trip.
+*.bin
+*.car
+*.rom
+*.atr
+*.xex
+*.dcm
+*.atx
+
+# Screenshots of running games — captures of copyrighted output frames.
+*.bmp
+*.jpg
+*.jpeg
+*.png
+
+# Editor scratch files
+*~
+*.swp
+*.swo
+.DS_Store
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Common output paths for the round-trip workflow
+/tmp/check.bin

@@ -1,0 +1,52 @@
+# River Raid (Activision, 1982 — Carol Shaw) — per-ROM symbol table.
+#
+# Format: one `addr_hex,name` per row.  Lines starting with `#` are
+# comments.  Address is the in-cart 16-bit address (e.g. A000 or
+# $A000 or 0xA000).
+#
+# Passed to disasm.py via `--labels labels.csv`.  Outside that flag,
+# every address below falls back to the generic `L_XXXX` form.
+
+# --- Entry points / interrupt handlers ------------------------------
+A000,cart_init           # CARTAD + CARTCS both point here
+B485,irq_handler         # installed at VIMIRQ in cold-start
+B500,dli_handler         # installed at VDSLST in cold-start
+B2A5,vbi_handler         # installed at VVBLKI in cold-start
+
+# --- Helper subroutines (annotated 2026-05-12) ----------------------
+AF5B,reset_object        # called by main loop on scene reset
+AF80,init_score_state    # seeds score/high-score zero-page from L_B494..L_B4A8
+AFD0,update_hud_chars    # VBI calls it each frame
+AFF4,place_sprite        # most-called helper (6 call sites)
+B05C,reset_scene
+B064,draw_text           # title-screen credits drawer
+B06E,draw_helper
+B07C,blank_hud_row
+B0C7,hud_digit_a
+B0D8,hud_digit_b
+B0F1,fill_playfield      # X = row count, called from cold-start
+B1C0,death_setup         # player crashed: reset engine sound, advance score chains
+B21A,death_start         # short variant: $18 := $FF, fall into death_setup
+B247,swap_state          # swap current/high score chains based on $09 bit 0
+B261,update_highscore    # compare 3-byte score at ($A1) vs ($A3); copy + regen RAM-sig if higher
+B298,ram_signature       # 16-byte XOR fold at $0080-$008E
+
+# --- Main-loop body (annotated 2026-05-12, round 2) -----------------
+A72B,river_bend_restart  # 32-frame bend-cycle restart
+A7E0,commit_bend_target  # store new river-edge target
+A7FB,scroll_river_edge   # drive $54 toward $5F
+A826,player_lane_logic   # decide player lane drift
+A8C4,check_obj_neg       # per-slot collision: bias negative
+A929,check_obj_pos       # per-slot collision: bias positive
+A96C,spawn_decoration    # mid-cycle decorative-sprite injection
+A9D7,hud_score_tick      # HUD fuel countdown + score-tick
+AA7A,blit_bank_sprites   # left bank + river-interior + right bank
+AB7C,advance_objects     # per-frame Y-advance + slot-shift
+ABF3,spawn_dispatcher    # spawn-frame gate
+AC00,spawn_bridge        # bridge-spawn path
+AC23,spawn_enemy         # enemy-spawn path
+AD37,commit_spawn        # write new slot
+ADA6,init_bridge_anim    # set up pylon animation
+ADCD,spawn_roving_enemy  # jet/helicopter/balloon entry
+AE94,spawn_throttle_tick # dec $32 + jmp main loop
+AE99,frame_tail          # raster sync + per-frame HUD/PM refresh
